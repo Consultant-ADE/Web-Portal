@@ -1,0 +1,309 @@
+_format_version: "3.0"
+_transform: true
+
+plugins:
+  - name: cors
+    config:
+      origins: ["http://localhost:3000"]
+      methods: [GET, POST, OPTIONS, PUT, DELETE, PATCH]
+      headers: [Authorization, Content-Type, X-Requested-With] #Cache-Control, Pragma
+      exposed_headers: [Authorization, Content-Type]
+      credentials: false
+      max_age: 3600
+      preflight_continue: false
+
+consumers:
+  - username: keycloak-issuer
+    jwt_secrets:
+      - key: "http://localhost:8080/realms/web-portal"
+        algorithm: RS256
+        rsa_public_key: |
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsQ8MzFT8EuMUIulFrb/WyLU67iUcH2UXr2WXdayJPnLOWw9XDch6TmznwPJ0TMrk7PXdLk7J8bQzIGhaFhRRYNSqIgzd6ehMlnIU5UUUel1Ac4p/+t4vwI7rSdd6Tw6+yrnA551AQjwDYEkqeOmshKtVf6zXa5fVlHOJKbSqqUqJ3M/XLixeOBWlXC7uL3qh/eA515unRIyGpbuDfUjt/hDNBSSk05upNegcjLr8tQ8g2VqG2Wu1d44ridw6MPed4Riz43QZRyRo31xVtBc6Dwtd/b1X/q7KpieQJlLihSSAtzDLHYr3HsO3I1YFWunIgoxiuYMme59rAPlZ/HVcOQIDAQAB
+          -----END PUBLIC KEY-----
+
+services:
+
+  # ── Admin Service ─────────────────────────────────────────────────────────
+  - name: admin-service
+    url: http://admin-service:80
+    routes:
+      - name: admin-route
+        paths: [/admin]
+        strip_path: true
+        plugins:
+
+          # Langkah 1: Verifikasi JWT (tanda tangan + expiry)
+          - name: jwt
+            config:
+              key_claim_name: iss
+              claims_to_verify: [exp]
+              header_names: [Authorization]
+
+          - name: response-transformer
+            config:
+              add:
+                headers:
+                  - "Cache-Control: no-cache, no-store, must-revalidate"
+                  - "Pragma: no-cache"
+                  - "Expires: 0"
+
+          # Langkah 2: Otorisasi — hanya role "admin"
+          - name: pre-function
+            config:
+              access:
+                - |
+                  if kong.request.get_method() == "OPTIONS" then return end
+
+                  local auth_header = kong.request.get_header("Authorization")
+                  if not auth_header then
+                    return kong.response.exit(401, { message = "Unauthorized: header Authorization tidak ditemukan" })
+                  end
+
+                  local token = auth_header:match("^[Bb]earer%s+(.+)$")
+                  if not token then
+                    return kong.response.exit(401, { message = "Unauthorized: format Bearer token tidak valid" })
+                  end
+
+                  -- Split JWT
+                  local parts = {}
+                  for part in token:gmatch("[^%.]+") do
+                    parts[#parts + 1] = part
+                  end
+
+                  if #parts ~= 3 then
+                    return kong.response.exit(401, { message = "Unauthorized: struktur JWT tidak valid" })
+                  end
+
+                  -- Base64url decode
+                  local function base64url_decode(input)
+                    local s = input:gsub("-", "+"):gsub("_", "/")
+                    local pad = #s % 4
+                    if pad == 2 then s = s .. "=="
+                    elseif pad == 3 then s = s .. "="
+                    end
+                    return ngx.decode_base64(s)
+                  end
+
+                  local payload_json = base64url_decode(parts[2])
+                  if not payload_json then
+                    return kong.response.exit(401, { message = "Unauthorized: gagal decode payload JWT" })
+                  end
+
+                  -- Cek role langsung via string pattern (tanpa cjson)
+                  -- Cari section "flutter-portal":{"roles":["..."]}
+                  local portal_section = payload_json:match('"flutter%-portal"%s*:%s*(%b{})')
+                  if not portal_section then
+                    return kong.response.exit(403, { message = "Forbidden: tidak ada akses flutter-portal" })
+                  end
+
+                  local roles_array = portal_section:match('"roles"%s*:%s*(%b[])')
+                  if not roles_array then
+                    return kong.response.exit(403, { message = "Forbidden: tidak ada roles ditemukan" })
+                  end
+
+                  -- Cek apakah role "admin" ada di dalam array
+                  local allowed = false
+                  for role in roles_array:gmatch('"([^"]+)"') do
+                    if role == "admin" then
+                      allowed = true
+                      break
+                    end
+                  end
+
+                  if not allowed then
+                    return kong.response.exit(403, {
+                      message = "Forbidden: hanya role 'admin' yang dapat mengakses halaman ini"
+                    })
+                  end
+
+                  kong.log.info("Admin route - akses diberikan untuk role: admin")
+
+  # ── User Service ──────────────────────────────────────────────────────────
+  - name: user-service
+    url: http://user-service:80
+    routes:
+      - name: user-route
+        paths: [/user]
+        strip_path: true
+        plugins:
+
+          # Langkah 1: Verifikasi JWT
+          - name: jwt
+            config:
+              key_claim_name: iss
+              claims_to_verify: [exp]
+              header_names: [Authorization]
+
+          - name: response-transformer
+            config:
+              add:
+                headers:
+                  - "Cache-Control: no-cache, no-store, must-revalidate"
+                  - "Pragma: no-cache"
+                  - "Expires: 0"
+
+          # Langkah 2: Otorisasi — role "admin" atau "user"
+          - name: pre-function
+            config:
+              access:
+                - |
+                  if kong.request.get_method() == "OPTIONS" then return end
+
+                  local auth_header = kong.request.get_header("Authorization")
+                  if not auth_header then
+                    return kong.response.exit(401, { message = "Unauthorized: header Authorization tidak ditemukan" })
+                  end
+
+                  local token = auth_header:match("^[Bb]earer%s+(.+)$")
+                  if not token then
+                    return kong.response.exit(401, { message = "Unauthorized: format Bearer token tidak valid" })
+                  end
+
+                  -- Split JWT
+                  local parts = {}
+                  for part in token:gmatch("[^%.]+") do
+                    parts[#parts + 1] = part
+                  end
+
+                  if #parts ~= 3 then
+                    return kong.response.exit(401, { message = "Unauthorized: struktur JWT tidak valid" })
+                  end
+
+                  -- Base64url decode
+                  local function base64url_decode(input)
+                    local s = input:gsub("-", "+"):gsub("_", "/")
+                    local pad = #s % 4
+                    if pad == 2 then s = s .. "=="
+                    elseif pad == 3 then s = s .. "="
+                    end
+                    return ngx.decode_base64(s)
+                  end
+
+                  local payload_json = base64url_decode(parts[2])
+                  if not payload_json then
+                    return kong.response.exit(401, { message = "Unauthorized: gagal decode payload JWT" })
+                  end
+
+                  -- Cek role langsung via string pattern (tanpa cjson)
+                  -- Cari section "flutter-portal":{"roles":["..."]}
+                  local portal_section = payload_json:match('"flutter%-portal"%s*:%s*(%b{})')
+                  if not portal_section then
+                    return kong.response.exit(403, { message = "Forbidden: tidak ada akses flutter-portal" })
+                  end
+
+                  local roles_array = portal_section:match('"roles"%s*:%s*(%b[])')
+                  if not roles_array then
+                    return kong.response.exit(403, { message = "Forbidden: tidak ada roles ditemukan" })
+                  end
+
+                  -- Cek apakah role "admin" ada di dalam array
+                  for role in roles_array:gmatch('"([^"]+)"') do
+                    if role == "admin" or role == "user" then
+                      allowed = true
+                      break
+                    end
+                  end
+
+                  if not allowed then
+                    return kong.response.exit(403, {
+                      message = "Forbidden: hanya role 'admin' atau 'user' yang dapat mengakses halaman ini"
+                    })
+                  end
+
+                  kong.log.info("User route - akses diberikan untuk role: admin atau user")
+
+  # ── Viewer Service ────────────────────────────────────────────────────────
+  - name: viewer-service
+    url: http://viewer-service:80
+    routes:
+      - name: viewer-route
+        paths: [/viewer]
+        strip_path: true
+        plugins:
+
+          # Langkah 1: Verifikasi JWT
+          - name: jwt
+            config:
+              key_claim_name: iss
+              claims_to_verify: [exp]
+              header_names: [Authorization]
+
+          - name: response-transformer
+            config:
+              add:
+                headers:
+                  - "Cache-Control: no-cache, no-store, must-revalidate"
+                  - "Pragma: no-cache"
+                  - "Expires: 0"
+
+          # Langkah 2: Otorisasi — role "admin", "user", atau "viewer"
+          - name: pre-function
+            config:
+              access:
+                - |
+                  if kong.request.get_method() == "OPTIONS" then return end
+
+                  local auth_header = kong.request.get_header("Authorization")
+                  if not auth_header then
+                    return kong.response.exit(401, { message = "Unauthorized: header Authorization tidak ditemukan" })
+                  end
+
+                  local token = auth_header:match("^[Bb]earer%s+(.+)$")
+                  if not token then
+                    return kong.response.exit(401, { message = "Unauthorized: format Bearer token tidak valid" })
+                  end
+
+                  -- Split JWT
+                  local parts = {}
+                  for part in token:gmatch("[^%.]+") do
+                    parts[#parts + 1] = part
+                  end
+
+                  if #parts ~= 3 then
+                    return kong.response.exit(401, { message = "Unauthorized: struktur JWT tidak valid" })
+                  end
+
+                  -- Base64url decode
+                  local function base64url_decode(input)
+                    local s = input:gsub("-", "+"):gsub("_", "/")
+                    local pad = #s % 4
+                    if pad == 2 then s = s .. "=="
+                    elseif pad == 3 then s = s .. "="
+                    end
+                    return ngx.decode_base64(s)
+                  end
+
+                  local payload_json = base64url_decode(parts[2])
+                  if not payload_json then
+                    return kong.response.exit(401, { message = "Unauthorized: gagal decode payload JWT" })
+                  end
+
+                  -- Cek role langsung via string pattern (tanpa cjson)
+                  -- Cari section "flutter-portal":{"roles":["..."]}
+                  local portal_section = payload_json:match('"flutter%-portal"%s*:%s*(%b{})')
+                  if not portal_section then
+                    return kong.response.exit(403, { message = "Forbidden: tidak ada akses flutter-portal" })
+                  end
+
+                  local roles_array = portal_section:match('"roles"%s*:%s*(%b[])')
+                  if not roles_array then
+                    return kong.response.exit(403, { message = "Forbidden: tidak ada roles ditemukan" })
+                  end
+
+                  -- Cek apakah role "admin" ada di dalam array
+                  local allowed = false
+                  for role in roles_array:gmatch('"([^"]+)"') do
+                    if role == "admin" or role == "user" or role == "viewer" then
+                      allowed = true
+                      break
+                    end
+                  end
+
+                  if not allowed then
+                    return kong.response.exit(403, {
+                      message = "Forbidden: hanya role 'admin' yang dapat mengakses halaman ini"
+                    })
+                  end
+
+                  kong.log.info("Viewer route - akses diberikan untuk role: admin, user, atau viewer")

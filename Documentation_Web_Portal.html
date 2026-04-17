@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Portal — Dokumentasi Proyek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Fraunces:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a22;
+    --surface2: #1e2330;
+    --border: #2a3040;
+    --text: #e2e8f0;
+    --muted: #8896b0;
+    --admin: #ff4d6d;
+    --user: #4dabf7;
+    --viewer: #51cf66;
+    --accent: #c084fc;
+    --yellow: #ffd43b;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-serif: 'Fraunces', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ─── SIDEBAR NAV ────────────────────────────────────── */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo .badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-logo h1 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .sidebar-logo p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .nav-section {
+    padding: 20px 0 4px;
+  }
+
+  .nav-section-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 0 24px;
+    margin-bottom: 6px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 24px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12.5px;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-link:hover, .nav-link.active {
+    color: var(--text);
+    background: var(--surface2);
+    border-left-color: var(--accent);
+  }
+
+  .nav-link .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ─── MAIN CONTENT ───────────────────────────────────── */
+  .main {
+    margin-left: 240px;
+    min-height: 100vh;
+  }
+
+  /* ─── HERO ───────────────────────────────────────────── */
+  .hero {
+    padding: 80px 64px 64px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(192,132,252,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--text);
+    max-width: 700px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.8;
+    margin-bottom: 36px;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .meta-value {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ─── SECTIONS ───────────────────────────────────────── */
+  section {
+    padding: 64px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .section-num {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── ARCHITECTURE DIAGRAM ───────────────────────────── */
+  .arch-diagram {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+  }
+
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: 700px;
+    justify-content: center;
+  }
+
+  .arch-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .arch-box {
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 120px;
+    border: 1.5px solid;
+  }
+
+  .arch-box .icon { font-size: 24px; margin-bottom: 4px; }
+  .arch-box .name { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+  .arch-box .sub  { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .node-flutter { border-color: #54c5f8; background: rgba(84,197,248,0.06); }
+  .node-keycloak { border-color: var(--accent); background: rgba(192,132,252,0.06); }
+  .node-kong { border-color: var(--yellow); background: rgba(255,212,59,0.06); }
+  .node-admin { border-color: var(--admin); background: rgba(255,77,109,0.06); }
+  .node-user { border-color: var(--user); background: rgba(77,171,247,0.06); }
+  .node-viewer { border-color: var(--viewer); background: rgba(81,207,102,0.06); }
+
+  .arch-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .arch-arrow .line {
+    width: 40px; height: 2px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .arch-arrow .line::after {
+    content: '';
+    position: absolute;
+    right: -1px; top: -4px;
+    border: 5px solid transparent;
+    border-left-color: var(--border);
+    border-right: none;
+  }
+
+  .arch-arrow .label {
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+
+  .arch-services {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ─── ROLE TABLE ─────────────────────────────────────── */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .role-card {
+    background: var(--surface2);
+    border: 1.5px solid;
+    border-radius: 10px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .role-admin { border-color: rgba(255,77,109,0.4); }
+  .role-admin::before { background: var(--admin); }
+  .role-user  { border-color: rgba(77,171,247,0.4); }
+  .role-user::before  { background: var(--user); }
+  .role-viewer{ border-color: rgba(81,207,102,0.4); }
+  .role-viewer::before{ background: var(--viewer); }
+
+  .role-icon { font-size: 32px; margin-bottom: 12px; }
+  .role-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .role-admin .role-name { color: var(--admin); }
+  .role-user  .role-name { color: var(--user); }
+  .role-viewer.role-name { color: var(--viewer); }
+
+  .role-access {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .access-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .access-yes { color: var(--viewer); }
+  .access-no  { color: var(--muted); opacity: 0.5; }
+
+  /* ─── CODE BLOCKS ────────────────────────────────────── */
+  .code-block {
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-title {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .code-lang {
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: rgba(192,132,252,0.1);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.7;
+    font-family: var(--font-mono);
+  }
+
+  .kw  { color: #c084fc; }
+  .str { color: #86efac; }
+  .cm  { color: #4b5563; font-style: italic; }
+  .fn  { color: #93c5fd; }
+  .num { color: #fcd34d; }
+  .var { color: #f9a8d4; }
+  .op  { color: #94a3b8; }
+
+  /* ─── FILE TREE ──────────────────────────────────────── */
+  .file-tree {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .tree-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 1px 0;
+  }
+
+  .tree-indent { padding-left: 20px; }
+  .tree-indent2 { padding-left: 40px; }
+  .tree-indent3 { padding-left: 60px; }
+
+  .tree-folder { color: var(--yellow); }
+  .tree-dart   { color: #54c5f8; }
+  .tree-yaml   { color: var(--viewer); }
+  .tree-html   { color: #fb923c; }
+  .tree-note   { color: var(--muted); font-size: 11px; margin-left: auto; }
+
+  /* ─── SERVICE CARDS ──────────────────────────────────── */
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .service-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+
+  .service-card:hover { border-color: var(--accent); }
+
+  .service-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .service-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .service-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .service-port {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .service-detail {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin: 2px;
+  }
+
+  .tag-admin  { background: rgba(255,77,109,0.15); color: var(--admin); border: 1px solid rgba(255,77,109,0.3); }
+  .tag-user   { background: rgba(77,171,247,0.15); color: var(--user); border: 1px solid rgba(77,171,247,0.3); }
+  .tag-viewer { background: rgba(81,207,102,0.15); color: var(--viewer); border: 1px solid rgba(81,207,102,0.3); }
+  .tag-jwt    { background: rgba(192,132,252,0.15); color: var(--accent); border: 1px solid rgba(192,132,252,0.3); }
+  .tag-flutter{ background: rgba(84,197,248,0.15); color: #54c5f8; border: 1px solid rgba(84,197,248,0.3); }
+  .tag-kong   { background: rgba(255,212,59,0.15); color: var(--yellow); border: 1px solid rgba(255,212,59,0.3); }
+
+  /* ─── FLOW DIAGRAM ───────────────────────────────────── */
+  .flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    max-width: 600px;
+    margin: 24px 0;
+  }
+
+  .flow-steps::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 40px; bottom: 40px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), var(--viewer));
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 16px 0;
+    position: relative;
+  }
+
+  .step-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-content { padding-top: 8px; }
+  .step-title   { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .step-desc    { font-size: 12px; color: var(--muted); }
+
+  /* ─── INFO CALLOUT ───────────────────────────────────── */
+  .callout {
+    border-left: 3px solid;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+    font-size: 12.5px;
+  }
+
+  .callout-info    { border-color: var(--user); background: rgba(77,171,247,0.05); }
+  .callout-warning { border-color: var(--yellow); background: rgba(255,212,59,0.05); }
+  .callout-tip     { border-color: var(--viewer); background: rgba(81,207,102,0.05); }
+
+  .callout strong { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .callout-info strong    { color: var(--user); }
+  .callout-warning strong { color: var(--yellow); }
+  .callout-tip strong     { color: var(--viewer); }
+
+  /* ─── DEPENDENCY TABLE ───────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin: 20px 0;
+  }
+
+  th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  td:first-child { font-weight: 600; color: var(--accent); }
+
+  /* ─── QUICK START ────────────────────────────────────── */
+  .steps-numbered {
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .step-item {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .step-item::before {
+    content: counter(step);
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .step-item > div { padding-top: 5px; }
+  .step-item h4 { font-size: 13px; margin-bottom: 6px; color: var(--text); }
+  .step-item p  { font-size: 12px; color: var(--muted); }
+
+  /* ─── INLINE CODE ────────────────────────────────────── */
+  code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  /* ─── SCROLL TO TOP ──────────────────────────────────── */
+  .back-top {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    width: 40px; height: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+
+  .back-top:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ─── FOOTER ─────────────────────────────────────────── */
+  footer {
+    padding: 40px 64px;
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    section, .hero { padding: 40px 24px; }
+    .role-grid { grid-template-columns: 1fr; }
+    .arch-flow { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─────────────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="badge">Docs v1.0</div>
+    <h1>Web Portal</h1>
+    <p>Flutter + Keycloak + Kong</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Mulai</div>
+    <a href="#overview" class="nav-link">
+      <span class="dot" style="background:#c084fc"></span>Overview
+    </a>
+    <a href="#quickstart" class="nav-link">
+      <span class="dot" style="background:#51cf66"></span>Quick Start
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Arsitektur</div>
+    <a href="#architecture" class="nav-link">
+      <span class="dot" style="background:#4dabf7"></span>Diagram Sistem
+    </a>
+    <a href="#services" class="nav-link">
+      <span class="dot" style="background:#ffd43b"></span>Services & Docker
+    </a>
+    <a href="#roles" class="nav-link">
+      <span class="dot" style="background:#ff4d6d"></span>Role & Akses
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Kode</div>
+    <a href="#flutter" class="nav-link">
+      <span class="dot" style="background:#54c5f8"></span>Flutter App
+    </a>
+    <a href="#kong" class="nav-link">
+      <span class="dot" style="background:#ffd43b"></span>Kong Gateway
+    </a>
+    <a href="#auth-flow" class="nav-link">
+      <span class="dot" style="background:#c084fc"></span>Auth Flow
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Referensi</div>
+    <a href="#dependencies" class="nav-link">
+      <span class="dot" style="background:#94a3b8"></span>Dependencies
+    </a>
+    <a href="#structure" class="nav-link">
+      <span class="dot" style="background:#94a3b8"></span>Struktur File
+    </a>
+  </div>
+</nav>
+
+<!-- ─── MAIN ─────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">Dokumentasi Teknis</div>
+    <h1>Web Portal<br><em>Auth-Aware</em></h1>
+    <p class="hero-desc">
+      Aplikasi Flutter Web dengan sistem autentikasi berbasis Keycloak dan otorisasi berbasis peran (RBAC) menggunakan Kong API Gateway. Setiap layanan hanya dapat diakses oleh role yang sesuai.
+    </p>
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Framework</span>
+        <span class="meta-value">Flutter Web</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Auth</span>
+        <span class="meta-value">Keycloak + JWT</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Gateway</span>
+        <span class="meta-value">Kong 3.6</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Services</span>
+        <span class="meta-value">3 (Admin/User/Viewer)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>Overview</h2>
+    </div>
+    <p style="color:var(--muted);max-width:640px;margin-bottom:32px;font-size:13px;line-height:1.8">
+      Web Portal adalah sistem multi-layanan yang terdiri dari aplikasi Flutter sebagai frontend, Keycloak sebagai identity provider, dan Kong API Gateway sebagai pintu masuk yang mengatur otorisasi berdasarkan JWT token.
+    </p>
+
+    <div class="callout callout-info">
+      <strong>Cara Kerja</strong>
+      User login di Flutter → mendapat JWT dari Keycloak → Flutter kirim request ke Kong dengan token → Kong verifikasi JWT dan cek role → Jika valid, Kong proxy ke service yang tepat.
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:32px">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px">
+        <div style="font-size:24px;margin-bottom:8px">📱</div>
+        <div style="font-weight:700;margin-bottom:6px">Flutter App</div>
+        <div style="font-size:12px;color:var(--muted)">UI portal dengan login Keycloak, tampilkan tiles per service sesuai role pengguna.</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px">
+        <div style="font-size:24px;margin-bottom:8px">🔐</div>
+        <div style="font-weight:700;margin-bottom:6px">Keycloak</div>
+        <div style="font-size:12px;color:var(--muted)">Identity Provider. Menerbitkan JWT yang berisi klaim role dalam <code>resource_access</code>.</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px">
+        <div style="font-size:24px;margin-bottom:8px">🌐</div>
+        <div style="font-weight:700;margin-bottom:6px">Kong Gateway</div>
+        <div style="font-size:12px;color:var(--muted)">Verifikasi JWT (RS256), ekstrak role dari payload, otorisasi akses per route.</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px">
+        <div style="font-size:24px;margin-bottom:8px">🗂️</div>
+        <div style="font-weight:700;margin-bottom:6px">Nginx Services</div>
+        <div style="font-size:12px;color:var(--muted)">Tiga layanan statis (admin/user/viewer) berjalan di Docker container Nginx.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK START -->
+  <section id="quickstart">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Quick Start</h2>
+    </div>
+
+    <div class="callout callout-warning">
+      <strong>Prasyarat</strong>
+      Pastikan Docker, Flutter SDK, dan Keycloak sudah terinstal sebelum menjalankan project ini.
+    </div>
+
+    <div class="steps-numbered" style="margin-top:24px">
+      <div class="step-item">
+        <div>
+          <h4>Clone / extract project</h4>
+          <p>Extract file <code>web-portal.zip</code> ke folder lokal.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div>
+          <h4>Setup Keycloak Realm</h4>
+          <p>Buat realm <code>web-portal</code> di Keycloak, tambahkan client <code>flutter-portal</code>, dan buat user dengan role <code>admin</code>, <code>user</code>, atau <code>viewer</code>. Salin RSA Public Key realm ke <code>kong.yml</code>.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div>
+          <h4>Jalankan Docker Compose</h4>
+          <div class="code-block" style="margin-top:8px">
+            <div class="code-header">
+              <span class="code-title">Terminal</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <pre>cd web-portal
+docker compose up -d</pre>
+          </div>
+          <p>Kong berjalan di port <code>8000</code>, Admin API Kong di <code>8001</code>.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div>
+          <h4>Jalankan Flutter Web</h4>
+          <div class="code-block" style="margin-top:8px">
+            <div class="code-header">
+              <span class="code-title">Terminal</span>
+              <span class="code-lang">bash</span>
+            </div>
+            <pre>cd web-portal/web_portal
+flutter pub get
+flutter run -d chrome --web-port 3000</pre>
+          </div>
+          <p>Flutter perlu berjalan di port <code>3000</code> karena Kong dikonfigurasi CORS untuk origin tersebut.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div>
+          <h4>Login</h4>
+          <p>Buka <code>http://localhost:3000</code>, masuk dengan username & password dari Keycloak. Portal akan menampilkan tiles sesuai role Anda.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Diagram Sistem</h2>
+    </div>
+
+    <div class="arch-diagram">
+      <div class="arch-flow">
+        <!-- Flutter -->
+        <div class="arch-node">
+          <div class="arch-box node-flutter">
+            <div class="icon">📱</div>
+            <div class="name">Flutter App</div>
+            <div class="sub">:3000</div>
+          </div>
+        </div>
+
+        <div class="arch-arrow">
+          <div class="line"></div>
+          <div class="label">JWT Token</div>
+        </div>
+
+        <!-- Keycloak -->
+        <div class="arch-node">
+          <div class="arch-box node-keycloak">
+            <div class="icon">🔐</div>
+            <div class="name">Keycloak</div>
+            <div class="sub">:8080</div>
+          </div>
+        </div>
+
+        <div class="arch-arrow">
+          <div class="line"></div>
+          <div class="label">Bearer Token</div>
+        </div>
+
+        <!-- Kong -->
+        <div class="arch-node">
+          <div class="arch-box node-kong">
+            <div class="icon">🌐</div>
+            <div class="name">Kong GW</div>
+            <div class="sub">:8000</div>
+          </div>
+        </div>
+
+        <div class="arch-arrow">
+          <div class="line"></div>
+          <div class="label">Proxy</div>
+        </div>
+
+        <!-- Services -->
+        <div class="arch-services">
+          <div class="arch-box node-admin" style="min-width:110px">
+            <div class="name" style="font-size:11px">🔴 Admin</div>
+            <div class="sub">/admin</div>
+          </div>
+          <div class="arch-box node-user" style="min-width:110px">
+            <div class="name" style="font-size:11px">🔵 User</div>
+            <div class="sub">/user</div>
+          </div>
+          <div class="arch-box node-viewer" style="min-width:110px">
+            <div class="name" style="font-size:11px">🟢 Viewer</div>
+            <div class="sub">/viewer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="color:var(--muted);font-size:12px;max-width:640px">
+      Flutter berkomunikasi dua arah: ke Keycloak untuk mendapatkan JWT saat login, dan ke Kong untuk mengakses layanan. Kong tidak berkomunikasi dengan Keycloak secara langsung — verifikasi JWT dilakukan secara offline menggunakan RSA Public Key yang sudah dikonfigurasi di <code>kong.yml</code>.
+    </p>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Services & Docker</h2>
+    </div>
+
+    <div class="service-grid">
+      <div class="service-card">
+        <div class="service-header">
+          <div class="service-icon" style="background:rgba(255,212,59,0.1)">🌐</div>
+          <div>
+            <div class="service-name">Kong Gateway</div>
+            <div class="service-port">port 8000 (proxy) · 8001 (admin API)</div>
+          </div>
+        </div>
+        <div class="service-detail">
+          API Gateway utama. Menerima semua request dari Flutter, memverifikasi JWT dengan RS256, dan memproxy ke backend service yang sesuai setelah validasi role.
+        </div>
+        <div style="margin-top:12px">
+          <span class="tag tag-kong">declarative mode</span>
+          <span class="tag tag-jwt">RS256 JWT</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-header">
+          <div class="service-icon" style="background:rgba(255,77,109,0.1)">🔴</div>
+          <div>
+            <div class="service-name">Admin Service</div>
+            <div class="service-port">internal · path /admin</div>
+          </div>
+        </div>
+        <div class="service-detail">
+          Halaman admin yang hanya bisa diakses role <strong>admin</strong>. Di-serve oleh Nginx Alpine dengan file <code>web-admin/index.html</code>.
+        </div>
+        <div style="margin-top:12px">
+          <span class="tag tag-admin">admin only</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-header">
+          <div class="service-icon" style="background:rgba(77,171,247,0.1)">🔵</div>
+          <div>
+            <div class="service-name">User Service</div>
+            <div class="service-port">internal · path /user</div>
+          </div>
+        </div>
+        <div class="service-detail">
+          Halaman user yang bisa diakses role <strong>admin</strong> dan <strong>user</strong>. Di-serve oleh Nginx Alpine dengan file <code>web-user/index.html</code>.
+        </div>
+        <div style="margin-top:12px">
+          <span class="tag tag-admin">admin</span>
+          <span class="tag tag-user">user</span>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-header">
+          <div class="service-icon" style="background:rgba(81,207,102,0.1)">🟢</div>
+          <div>
+            <div class="service-name">Viewer Service</div>
+            <div class="service-port">internal · path /viewer</div>
+          </div>
+        </div>
+        <div class="service-detail">
+          Halaman read-only yang bisa diakses semua role. Di-serve oleh Nginx Alpine dengan file <code>web-viewer/index.html</code>.
+        </div>
+        <div style="margin-top:12px">
+          <span class="tag tag-admin">admin</span>
+          <span class="tag tag-user">user</span>
+          <span class="tag tag-viewer">viewer</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px">docker-compose.yml</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-title">docker-compose.yml</span>
+        <span class="code-lang">yaml</span>
+      </div>
+      <pre><span class="kw">services</span>:
+  <span class="kw">kong</span>:
+    <span class="var">image</span>: <span class="str">kong/kong-gateway:3.6</span>
+    <span class="var">environment</span>:
+      KONG_DATABASE: <span class="str">"off"</span>            <span class="cm"># DB-less mode</span>
+      KONG_DECLARATIVE_CONFIG: <span class="str">/kong.yml</span>
+    <span class="var">ports</span>: [<span class="str">"8000:8000"</span>, <span class="str">"8001:8001"</span>]
+    <span class="var">depends_on</span>: [admin-service, user-service, viewer-service]
+
+  <span class="kw">admin-service</span>:
+    <span class="var">image</span>: <span class="str">nginx:alpine</span>
+    <span class="var">volumes</span>: [<span class="str">"./web-admin:/usr/share/nginx/html:ro"</span>]
+
+  <span class="kw">user-service</span>:
+    <span class="var">image</span>: <span class="str">nginx:alpine</span>
+    <span class="var">volumes</span>: [<span class="str">"./web-user:/usr/share/nginx/html:ro"</span>]
+
+  <span class="kw">viewer-service</span>:
+    <span class="var">image</span>: <span class="str">nginx:alpine</span>
+    <span class="var">volumes</span>: [<span class="str">"./web-viewer:/usr/share/nginx/html:ro"</span>]</pre>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section id="roles">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Role & Akses</h2>
+    </div>
+
+    <p style="color:var(--muted);font-size:13px;margin-bottom:32px;max-width:560px">
+      Sistem menggunakan tiga role hierarkis. Admin memiliki akses terluas, sedangkan Viewer hanya bisa membaca.
+    </p>
+
+    <div class="role-grid">
+      <div class="role-card role-admin">
+        <div class="role-icon">🔴</div>
+        <div class="role-name" style="color:var(--admin)">Admin</div>
+        <div style="font-size:12px;color:var(--muted)">Akses penuh ke semua layanan.</div>
+        <div class="role-access">
+          <div class="access-item access-yes">✅ Admin Panel</div>
+          <div class="access-item access-yes">✅ User Page</div>
+          <div class="access-item access-yes">✅ Viewer Page</div>
+        </div>
+      </div>
+      <div class="role-card role-user">
+        <div class="role-icon">🔵</div>
+        <div class="role-name" style="color:var(--user)">User</div>
+        <div style="font-size:12px;color:var(--muted)">Akses user & viewer, tidak ke admin.</div>
+        <div class="role-access">
+          <div class="access-item access-no">✗ Admin Panel</div>
+          <div class="access-item access-yes">✅ User Page</div>
+          <div class="access-item access-yes">✅ Viewer Page</div>
+        </div>
+      </div>
+      <div class="role-card role-viewer">
+        <div class="role-icon">🟢</div>
+        <div class="role-name" style="color:var(--viewer)">Viewer</div>
+        <div style="font-size:12px;color:var(--muted)">Hanya bisa membaca konten viewer.</div>
+        <div class="role-access">
+          <div class="access-item access-no">✗ Admin Panel</div>
+          <div class="access-item access-no">✗ User Page</div>
+          <div class="access-item access-yes">✅ Viewer Page</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>Dimana role disimpan?</strong>
+      Role disimpan dalam JWT payload di klaim <code>resource_access["flutter-portal"]["roles"]</code>. Flutter mendekode JWT secara lokal untuk menampilkan badge role. Kong juga mendekode JWT secara independen untuk validasi sebelum proxy.
+    </div>
+  </section>
+
+  <!-- FLUTTER -->
+  <section id="flutter">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Flutter App</h2>
+    </div>
+
+    <h3>Struktur Layer</h3>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:16px">Project mengikuti Feature-First architecture dengan layer core dan features terpisah.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px">
+      <div>
+        <h3>main.dart — Entry Point</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-title">lib/main.dart</span>
+            <span class="code-lang">dart</span>
+          </div>
+          <pre><span class="kw">void</span> <span class="fn">main</span>() <span class="kw">async</span> {
+  <span class="kw">final</span> authService = <span class="fn">AuthService</span>();
+  <span class="kw">await</span> authService.<span class="fn">init</span>();  <span class="cm">// load token tersimpan</span>
+  <span class="fn">runApp</span>(<span class="fn">MyApp</span>(authService: authService));
+}
+
+<span class="cm">// Routing otomatis berdasarkan status login</span>
+home: authService.isLoggedIn
+    ? <span class="fn">PortalPage</span>(auth: authService)
+    : <span class="fn">LoginPage</span>(auth: authService),</pre>
+        </div>
+      </div>
+
+      <div>
+        <h3>AuthService — Core</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-title">lib/core/auth/auth_service.dart</span>
+            <span class="code-lang">dart</span>
+          </div>
+          <pre><span class="kw">class</span> <span class="fn">AuthService</span> <span class="kw">extends</span> ChangeNotifier {
+  <span class="cm">// State</span>
+  String? _accessToken;
+  List&lt;String&gt; _roles = [];
+
+  <span class="cm">// Getters</span>
+  <span class="kw">bool</span> <span class="kw">get</span> isLoggedIn =&gt; _accessToken != <span class="kw">null</span>;
+
+  <span class="cm">// Login ke Keycloak via OIDC password flow</span>
+  <span class="kw">Future</span>&lt;String?&gt; <span class="fn">login</span>(username, password) {...}
+
+  <span class="cm">// Decode JWT, ambil roles dari resource_access</span>
+  List&lt;String&gt; <span class="fn">_extractRoles</span>(String token) {...}
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <h3>Alur Login</h3>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">User isi form login</div>
+          <div class="step-desc"><code>LoginPage</code> ambil username & password dari <code>TextEditingController</code></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">POST ke Keycloak token endpoint</div>
+          <div class="step-desc"><code>AuthService.login()</code> kirim request ke <code>/realms/web-portal/protocol/openid-connect/token</code> dengan grant type <code>password</code></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Terima & parse JWT</div>
+          <div class="step-desc">Decode Base64url payload, ekstrak roles dari klaim <code>resource_access["flutter-portal"]["roles"]</code></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Simpan ke SharedPreferences</div>
+          <div class="step-desc">Token disimpan lokal sehingga user tidak perlu login ulang saat app di-refresh</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">Navigasi ke PortalPage</div>
+          <div class="step-desc"><code>ListenableBuilder</code> di <code>main.dart</code> otomatis rebuild dan tampilkan portal</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px">Mengakses Service via Kong</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-title">lib/features/portal/portal_page.dart — _openViaKong()</span>
+        <span class="code-lang">dart</span>
+      </div>
+      <pre><span class="kw">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">_openViaKong</span>(BuildContext context, String path) <span class="kw">async</span> {
+  <span class="cm">// Kirim request ke Kong dengan Bearer token</span>
+  <span class="kw">final</span> response = <span class="kw">await</span> http.<span class="fn">get</span>(
+    Uri.<span class="fn">parse</span>(<span class="str">"http://localhost:8000$path"</span>),
+    headers: {<span class="str">'Authorization'</span>: <span class="str">'Bearer ${auth.accessToken}'</span>},
+  ).<span class="fn">timeout</span>(<span class="kw">const</span> Duration(seconds: <span class="num">8</span>));
+
+  <span class="kw">if</span> (response.statusCode == <span class="num">403</span>) {
+    <span class="cm">// Tampilkan snackbar "Akses ditolak"</span>
+  } <span class="kw">else if</span> (response.statusCode == <span class="num">200</span>) {
+    <span class="cm">// Buka ServicePage dengan HTML dari response</span>
+    Navigator.<span class="fn">push</span>(context, MaterialPageRoute(
+      builder: (_) =&gt; <span class="fn">ServicePage</span>(content: response.body),
+    ));
+  }
+}</pre>
+    </div>
+  </section>
+
+  <!-- KONG -->
+  <section id="kong">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Kong Gateway</h2>
+    </div>
+
+    <p style="color:var(--muted);font-size:13px;max-width:600px;margin-bottom:32px">
+      Kong berjalan dalam mode <strong>DB-less</strong> (declarative) menggunakan <code>kong.yml</code>. Setiap route memiliki dua plugin: <code>jwt</code> untuk verifikasi tanda tangan, dan <code>pre-function</code> (Lua) untuk otorisasi role.
+    </p>
+
+    <h3>Plugin Pipeline per Route</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center">
+        <div style="font-size:20px;margin-bottom:8px">1️⃣</div>
+        <div style="font-weight:700;font-size:12px;margin-bottom:4px">CORS</div>
+        <div style="font-size:11px;color:var(--muted)">Global plugin, izinkan origin <code>localhost:3000</code></div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center">
+        <div style="font-size:20px;margin-bottom:8px">2️⃣</div>
+        <div style="font-weight:700;font-size:12px;margin-bottom:4px">JWT Plugin</div>
+        <div style="font-size:11px;color:var(--muted)">Verifikasi tanda tangan RS256 & klaim <code>exp</code></div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center">
+        <div style="font-size:20px;margin-bottom:8px">3️⃣</div>
+        <div style="font-weight:700;font-size:12px;margin-bottom:4px">Pre-function (Lua)</div>
+        <div style="font-size:11px;color:var(--muted)">Decode payload, cek role, tolak jika tidak sesuai</div>
+      </div>
+    </div>
+
+    <h3>Logika Otorisasi Lua (Admin Route)</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-title">kong.yml — pre-function admin</span>
+        <span class="code-lang">lua</span>
+      </div>
+      <pre><span class="cm">-- 1. Ambil token dari header Authorization</span>
+<span class="kw">local</span> token = auth_header:match(<span class="str">"^[Bb]earer%s+(.+)$"</span>)
+
+<span class="cm">-- 2. Split JWT dan decode Base64url payload</span>
+<span class="kw">local</span> <span class="fn">base64url_decode</span>(input)  ... <span class="kw">end</span>
+<span class="kw">local</span> payload_json = <span class="fn">base64url_decode</span>(parts[<span class="num">2</span>])
+
+<span class="cm">-- 3. Cari bagian resource_access["flutter-portal"]</span>
+<span class="kw">local</span> portal_section = payload_json:match(
+  <span class="str">'"flutter%-portal"%s*:%s*(%b{})'</span>
+)
+
+<span class="cm">-- 4. Ekstrak array roles</span>
+<span class="kw">local</span> roles_array = portal_section:match(
+  <span class="str">'"roles"%s*:%s*(%b[])'</span>
+)
+
+<span class="cm">-- 5. Cek apakah "admin" ada di array</span>
+<span class="kw">for</span> role <span class="kw">in</span> roles_array:gmatch(<span class="str">'"([^"]+)"'</span>) <span class="kw">do</span>
+  <span class="kw">if</span> role == <span class="str">"admin"</span> <span class="kw">then</span> allowed = <span class="kw">true</span> <span class="kw">break end</span>
+<span class="kw">end</span>
+
+<span class="cm">-- 6. Tolak jika tidak punya role</span>
+<span class="kw">if not</span> allowed <span class="kw">then</span>
+  <span class="kw">return</span> kong.response.<span class="fn">exit</span>(<span class="num">403</span>, { message = <span class="str">"Forbidden"</span> })
+<span class="kw">end</span></pre>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Catatan Implementasi</strong>
+      Kong tidak menggunakan library <code>cjson</code> untuk parsing JSON. Sebagai gantinya, digunakan Lua pattern matching (<code>%b{}</code> dan <code>%b[]</code>) yang lebih ringan namun cukup untuk struktur JWT yang konsisten.
+    </div>
+  </section>
+
+  <!-- AUTH FLOW -->
+  <section id="auth-flow">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>Auth Flow Lengkap</h2>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table style="min-width:600px">
+        <thead>
+          <tr>
+            <th>Langkah</th>
+            <th>Dari</th>
+            <th>Ke</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. Login</td>
+            <td>Flutter</td>
+            <td>Keycloak :8080</td>
+            <td style="color:var(--muted)">POST /token dengan grant_type=password, client_id=flutter-portal</td>
+          </tr>
+          <tr>
+            <td>2. JWT Response</td>
+            <td>Keycloak</td>
+            <td>Flutter</td>
+            <td style="color:var(--muted)">access_token (RS256), berisi resource_access[flutter-portal][roles]</td>
+          </tr>
+          <tr>
+            <td>3. Simpan Token</td>
+            <td>Flutter</td>
+            <td>SharedPreferences</td>
+            <td style="color:var(--muted)">Token disimpan lokal untuk sesi berikutnya</td>
+          </tr>
+          <tr>
+            <td>4. Akses Service</td>
+            <td>Flutter</td>
+            <td>Kong :8000</td>
+            <td style="color:var(--muted)">GET /admin (atau /user, /viewer) dengan header Authorization: Bearer &lt;token&gt;</td>
+          </tr>
+          <tr>
+            <td>5. Verifikasi JWT</td>
+            <td>Kong</td>
+            <td>Internal</td>
+            <td style="color:var(--muted)">Cek tanda tangan RS256 dengan public key, cek klaim exp</td>
+          </tr>
+          <tr>
+            <td>6. Cek Role (Lua)</td>
+            <td>Kong</td>
+            <td>Internal</td>
+            <td style="color:var(--muted)">Decode payload JWT, cek role di resource_access</td>
+          </tr>
+          <tr>
+            <td>7a. Diizinkan</td>
+            <td>Kong</td>
+            <td>Nginx Service</td>
+            <td style="color:var(--muted)">Proxy request ke admin/user/viewer service container</td>
+          </tr>
+          <tr>
+            <td>7b. Ditolak</td>
+            <td>Kong</td>
+            <td>Flutter</td>
+            <td style="color:var(--muted)">HTTP 403 Forbidden dikembalikan, Flutter tampilkan SnackBar</td>
+          </tr>
+          <tr>
+            <td>8. Render HTML</td>
+            <td>Flutter</td>
+            <td>ServicePage</td>
+            <td style="color:var(--muted)">Response HTML ditampilkan dalam iframe di ServicePage</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DEPENDENCIES -->
+  <section id="dependencies">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>Dependencies</h2>
+    </div>
+
+    <h3>Flutter (pubspec.yaml)</h3>
+    <table>
+      <thead>
+        <tr><th>Package</th><th>Versi</th><th>Kegunaan</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>http</td>
+          <td style="color:var(--muted)">^1.2.0</td>
+          <td style="color:var(--muted)">HTTP client untuk request ke Keycloak & Kong</td>
+        </tr>
+        <tr>
+          <td>shared_preferences</td>
+          <td style="color:var(--muted)">^2.2.3</td>
+          <td style="color:var(--muted)">Menyimpan access token secara persisten di browser</td>
+        </tr>
+        <tr>
+          <td>flutter_secure_storage</td>
+          <td style="color:var(--muted)">^9.0.0</td>
+          <td style="color:var(--muted)">Alternatif penyimpanan lebih aman (terinstal, siap dipakai)</td>
+        </tr>
+        <tr>
+          <td>url_launcher</td>
+          <td style="color:var(--muted)">^6.3.0</td>
+          <td style="color:var(--muted)">Membuka URL di browser (diimpor di portal_page.dart)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:28px">Infrastructure</h3>
+    <table>
+      <thead>
+        <tr><th>Komponen</th><th>Versi</th><th>Catatan</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Kong Gateway</td>
+          <td style="color:var(--muted)">3.6</td>
+          <td style="color:var(--muted)">DB-less mode, declarative config via kong.yml</td>
+        </tr>
+        <tr>
+          <td>Nginx</td>
+          <td style="color:var(--muted)">alpine</td>
+          <td style="color:var(--muted)">Serve file statis untuk 3 service (admin/user/viewer)</td>
+        </tr>
+        <tr>
+          <td>Keycloak</td>
+          <td style="color:var(--muted)">—</td>
+          <td style="color:var(--muted)">Dijalankan terpisah (tidak di docker-compose), realm: web-portal</td>
+        </tr>
+        <tr>
+          <td>Flutter SDK</td>
+          <td style="color:var(--muted)">>=3.0.0</td>
+          <td style="color:var(--muted)">Target platform: web (Chrome)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- STRUCTURE -->
+  <section id="structure">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <h2>Struktur File</h2>
+    </div>
+
+    <div class="file-tree">
+      <div class="tree-line"><span class="tree-folder">📁</span> web-portal/</div>
+
+      <div class="tree-line tree-indent">
+        <span class="tree-yaml">📄</span> docker-compose.yml
+        <span class="tree-note">orchestrasi semua services</span>
+      </div>
+      <div class="tree-line tree-indent">
+        <span class="tree-yaml">📄</span> kong.yml
+        <span class="tree-note">konfigurasi declarative Kong</span>
+      </div>
+
+      <div class="tree-line tree-indent" style="margin-top:8px">
+        <span class="tree-folder">📁</span> web-admin/
+      </div>
+      <div class="tree-line tree-indent2">
+        <span class="tree-html">📄</span> index.html
+        <span class="tree-note">halaman admin (role: admin)</span>
+      </div>
+
+      <div class="tree-line tree-indent">
+        <span class="tree-folder">📁</span> web-user/
+      </div>
+      <div class="tree-line tree-indent2">
+        <span class="tree-html">📄</span> index.html
+        <span class="tree-note">halaman user (role: admin, user)</span>
+      </div>
+
+      <div class="tree-line tree-indent">
+        <span class="tree-folder">📁</span> web-viewer/
+      </div>
+      <div class="tree-line tree-indent2">
+        <span class="tree-html">📄</span> index.html
+        <span class="tree-note">halaman viewer (semua role)</span>
+      </div>
+
+      <div class="tree-line tree-indent" style="margin-top:8px">
+        <span class="tree-folder">📁</span> web_portal/  <span class="tree-note">Flutter project</span>
+      </div>
+      <div class="tree-line tree-indent2">
+        <span class="tree-yaml">📄</span> pubspec.yaml
+        <span class="tree-note">dependencies Flutter</span>
+      </div>
+      <div class="tree-line tree-indent2">
+        <span class="tree-folder">📁</span> lib/
+      </div>
+      <div class="tree-line tree-indent3">
+        <span class="tree-dart">📄</span> main.dart
+        <span class="tree-note">entry point & routing</span>
+      </div>
+      <div class="tree-line tree-indent3">
+        <span class="tree-folder">📁</span> core/auth/
+      </div>
+      <div class="tree-line" style="padding-left:80px">
+        <span class="tree-dart">📄</span> auth_service.dart
+        <span class="tree-note">login, logout, JWT decode</span>
+      </div>
+      <div class="tree-line tree-indent3">
+        <span class="tree-folder">📁</span> features/login/
+      </div>
+      <div class="tree-line" style="padding-left:80px">
+        <span class="tree-dart">📄</span> login_page.dart
+        <span class="tree-note">UI form login</span>
+      </div>
+      <div class="tree-line tree-indent3">
+        <span class="tree-folder">📁</span> features/portal/
+      </div>
+      <div class="tree-line" style="padding-left:80px">
+        <span class="tree-dart">📄</span> portal_page.dart
+        <span class="tree-note">grid tiles, akses via Kong</span>
+      </div>
+      <div class="tree-line" style="padding-left:80px">
+        <span class="tree-dart">📄</span> service_page.dart
+        <span class="tree-note">render HTML response di iframe</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Web Portal Documentation — Generated from source</span>
+    <span>Flutter · Keycloak · Kong 3.6</span>
+  </footer>
+
+</main>
+
+<a href="#" class="back-top" title="Kembali ke atas">↑</a>
+
+<script>
+  // Highlight active nav link on scroll
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const links = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(link => link.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
